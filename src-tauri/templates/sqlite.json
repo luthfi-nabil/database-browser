@@ -1,0 +1,50 @@
+[
+  {
+    "id": "sqlite-select-limit",
+    "language": "sqlite",
+    "title": "Select with limit",
+    "description": "Read top rows from the selected SQLite table",
+    "preview": "SELECT * FROM {{table}} LIMIT {{limit}};",
+    "body": "-- Select with limit (SQLite)\nSELECT *\nFROM {{table}}\nLIMIT {{limit}};"
+  },
+  {
+    "id": "sqlite-row-count",
+    "language": "sqlite",
+    "title": "Row count",
+    "description": "Count rows in the selected SQLite table",
+    "preview": "SELECT COUNT(*) AS total_rows FROM {{table}};",
+    "body": "-- Row count (SQLite)\nSELECT COUNT(*) AS total_rows\nFROM {{table}};"
+  },
+  {
+    "id": "sqlite-find-duplicates",
+    "language": "sqlite",
+    "title": "Find duplicates",
+    "description": "Group by column with count greater than 1",
+    "preview": "SELECT {{column}}, COUNT(*) FROM {{table}} HAVING COUNT(*) > 1",
+    "body": "-- Find duplicates (SQLite)\nSELECT\n    {{column}},\n    COUNT(*) AS occurrences\nFROM {{table}}\nWHERE {{column}} IS NOT NULL\nGROUP BY {{column}}\nHAVING COUNT(*) > 1\nORDER BY occurrences DESC\nLIMIT {{limit}};"
+  },
+  {
+    "id": "sqlite-list-indexes",
+    "language": "sqlite",
+    "title": "List indexes",
+    "description": "Inspect index definitions from sqlite_master",
+    "preview": "SELECT name, sql FROM sqlite_master WHERE type = 'index'",
+    "body": "-- List indexes (SQLite)\nSELECT name, tbl_name, sql\nFROM sqlite_master\nWHERE type = 'index'\n  AND tbl_name = '{{table_raw}}'\nORDER BY name;"
+  },
+  {
+    "id": "sqlite-table-ddl",
+    "language": "sqlite",
+    "title": "Table DDL",
+    "description": "Show CREATE TABLE or VIEW SQL from sqlite_master",
+    "preview": "SELECT type, name, sql FROM sqlite_master WHERE name = '{{table_raw}}'",
+    "body": "-- Table DDL (SQLite)\nSELECT type, name, sql\nFROM sqlite_master\nWHERE name = '{{table_raw}}';"
+  },
+  {
+    "id": "sqlite-table-columns",
+    "language": "sqlite",
+    "title": "Columns metadata",
+    "description": "Inspect column types, nullability, and defaults via pragma_table_info",
+    "preview": "SELECT cid, name, type, pk FROM pragma_table_info('{{table_raw}}');",
+    "body": "-- Columns metadata (SQLite)\nSELECT cid, name, type, \"notnull\", dflt_value, pk\nFROM pragma_table_info('{{table_raw}}')\nORDER BY cid;"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "mssql-select-top",
+    "language": "mssql",
+    "title": "Select top rows",
+    "description": "Read top rows from the selected SQL Server table",
+    "preview": "SELECT TOP {{limit}} * FROM {{table}};",
+    "body": "-- Select top rows (T-SQL)\nSELECT TOP {{limit}} *\nFROM {{table}};"
+  },
+  {
+    "id": "mssql-row-count",
+    "language": "mssql",
+    "title": "Row count",
+    "description": "Count total rows in the selected table",
+    "preview": "SELECT COUNT(*) AS total_rows FROM {{table}};",
+    "body": "-- Row count (T-SQL)\nSELECT COUNT(*) AS total_rows\nFROM {{table}};"
+  },
+  {
+    "id": "mssql-find-duplicates",
+    "language": "mssql",
+    "title": "Find duplicates",
+    "description": "Group by column with count greater than 1",
+    "preview": "SELECT TOP {{limit}} {{column}}, COUNT(*) FROM {{table}}",
+    "body": "-- Find duplicates (T-SQL)\nSELECT TOP {{limit}}\n    {{column}},\n    COUNT(*) AS occurrences\nFROM {{table}}\nWHERE {{column}} IS NOT NULL\nGROUP BY {{column}}\nHAVING COUNT(*) > 1\nORDER BY occurrences DESC;"
+  },
+  {
+    "id": "mssql-table-size",
+    "language": "mssql",
+    "title": "Table size",
+    "description": "Inspect row count and allocated storage from sys.partitions and sys.allocation_units",
+    "preview": "SELECT t.name, SUM(p.rows), SUM(a.total_pages) FROM sys.tables t",
+    "body": "-- Table size (T-SQL)\nSELECT\n    s.name AS schema_name,\n    t.name AS table_name,\n    SUM(CASE WHEN p.index_id IN (0, 1) THEN p.rows ELSE 0 END) AS approx_rows,\n    CAST(SUM(a.total_pages) * 8.0 / 1024 AS DECIMAL(12, 2)) AS total_mb,\n    CAST(SUM(a.used_pages) * 8.0 / 1024 AS DECIMAL(12, 2)) AS used_mb\nFROM sys.tables t\nJOIN sys.schemas s ON t.schema_id = s.schema_id\nJOIN sys.indexes i ON t.object_id = i.object_id\nJOIN sys.partitions p ON i.object_id = p.object_id AND i.index_id = p.index_id\nJOIN sys.allocation_units a ON p.partition_id = a.container_id\nWHERE s.name = '{{schema}}'\n  AND t.name = '{{table_raw}}'\nGROUP BY s.name, t.name;"
+  },
+  {
+    "id": "mssql-list-indexes",
+    "language": "mssql",
+    "title": "List indexes",
+    "description": "Inspect index definitions from sys.indexes",
+    "preview": "SELECT i.name, i.type_desc FROM sys.indexes i",
+    "body": "-- List indexes (T-SQL)\nSELECT\n    i.name AS index_name,\n    i.type_desc,\n    i.is_unique,\n    i.is_primary_key\nFROM sys.indexes i\nJOIN sys.tables t ON i.object_id = t.object_id\nJOIN sys.schemas s ON t.schema_id = s.schema_id\nWHERE s.name = '{{schema}}'\n  AND t.name = '{{table_raw}}'\n  AND i.index_id > 0\nORDER BY i.name;"
+  }
+]

@@ -1,0 +1,105 @@
+[package]
+name = "database-browser"
+version = "0.1.0"
+description = "Lightweight SQL and NoSQL database browser"
+edition = "2021"
+
+[lib]
+name = "database_browser_lib"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+async-trait = "0.1"
+tokio = { version = "1", features = ["rt", "sync"] }
+
+# M1: SQLite (statically bundled)
+rusqlite = { version = "0.44", default-features = false, features = ["bundled"], optional = true }
+
+# Shared pure-Rust async / TLS / type helpers gated behind network driver features
+futures-util = { version = "0.3", default-features = false, features = ["alloc"], optional = true }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"], optional = true }
+webpki-roots = { version = "1", optional = true }
+chrono = { version = "0.4", default-features = false, features = ["std"], optional = true }
+uuid = { version = "1", default-features = false, features = ["std"], optional = true }
+rust_decimal = { version = "1", default-features = false, features = ["std"], optional = true }
+
+# M2: PostgreSQL (pure-Rust tokio-postgres + rustls)
+tokio-postgres = { version = "0.7", features = ["runtime", "with-serde_json-1", "with-chrono-0_4", "with-uuid-1"], optional = true }
+tokio-postgres-rustls = { version = "0.14", default-features = false, features = ["ring", "webpki-roots"], optional = true }
+
+# M3: MySQL (pure-Rust mysql_async + rustls/ring)
+mysql_async = { version = "0.37", default-features = false, features = ["minimal-rust", "rustls-tls", "tls12", "ring"], optional = true }
+
+# M4: SQL Server (pure-Rust tiberius + rustls/webpki-roots)
+tiberius = { version = "0.13", default-features = false, features = ["rustls-webpki-roots", "tds73", "chrono", "rust_decimal"], optional = true }
+tokio-util = { version = "0.7", default-features = false, features = ["compat", "rt"], optional = true }
+
+# M5: MongoDB (pure-Rust mongodb + rustls)
+mongodb = { version = "3.11", default-features = false, features = ["compat-3-0-0", "rustls-tls"], optional = true }
+
+# M6: Native OS keychain for connection credentials (Windows Credential Manager first)
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "3.6", default-features = false, features = ["windows-native"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3.6", default-features = false, features = ["apple-native"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3.6", default-features = false, features = ["linux-native"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "net"] }
+
+[features]
+default = ["sqlite", "postgres", "mysql", "mssql", "mongo"]
+sqlite = ["dep:rusqlite"]
+postgres = [
+  "dep:tokio-postgres",
+  "dep:tokio-postgres-rustls",
+  "dep:rustls",
+  "dep:webpki-roots",
+  "dep:futures-util",
+  "dep:chrono",
+  "dep:uuid",
+  "dep:rust_decimal",
+  "rust_decimal/db-tokio-postgres",
+  "tokio/net",
+  "tokio/time",
+]
+mysql = [
+  "dep:mysql_async",
+  "dep:rustls",
+  "dep:webpki-roots",
+  "dep:futures-util",
+  "tokio/net",
+  "tokio/time",
+]
+mssql = [
+  "dep:tiberius",
+  "dep:tokio-util",
+  "dep:rustls",
+  "dep:futures-util",
+  "dep:chrono",
+  "dep:rust_decimal",
+  "tokio/net",
+  "tokio/time",
+]
+mongo = [
+  "dep:mongodb",
+  "dep:tokio-util",
+  "dep:futures-util",
+  "tokio/time",
+]
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+opt-level = "s"
+panic = "abort"
+strip = true

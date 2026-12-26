@@ -1,0 +1,50 @@
+[
+  {
+    "id": "mysql-select-limit",
+    "language": "mysql",
+    "title": "Select with limit",
+    "description": "Read top rows from the selected MySQL table",
+    "preview": "SELECT * FROM {{table}} LIMIT {{limit}};",
+    "body": "-- Select with limit (MySQL)\nSELECT *\nFROM {{table}}\nLIMIT {{limit}};"
+  },
+  {
+    "id": "mysql-row-count",
+    "language": "mysql",
+    "title": "Row count",
+    "description": "Count total rows in the selected table",
+    "preview": "SELECT COUNT(*) AS total_rows FROM {{table}};",
+    "body": "-- Row count (MySQL)\nSELECT COUNT(*) AS total_rows\nFROM {{table}};"
+  },
+  {
+    "id": "mysql-find-duplicates",
+    "language": "mysql",
+    "title": "Find duplicates",
+    "description": "Group by column with count greater than 1",
+    "preview": "SELECT {{column}}, COUNT(*) FROM {{table}} HAVING COUNT(*) > 1",
+    "body": "-- Find duplicates (MySQL)\nSELECT\n    {{column}},\n    COUNT(*) AS occurrences\nFROM {{table}}\nWHERE {{column}} IS NOT NULL\nGROUP BY {{column}}\nHAVING COUNT(*) > 1\nORDER BY occurrences DESC\nLIMIT {{limit}};"
+  },
+  {
+    "id": "mysql-table-size",
+    "language": "mysql",
+    "title": "Table size",
+    "description": "Inspect row estimate, data size, and index size in MB",
+    "preview": "SELECT table_name, data_length FROM information_schema.tables",
+    "body": "-- Table size (MySQL)\nSELECT\n    table_name,\n    table_rows,\n    ROUND(data_length / 1024 / 1024, 2) AS data_mb,\n    ROUND(index_length / 1024 / 1024, 2) AS index_mb\nFROM information_schema.tables\nWHERE table_schema = COALESCE(NULLIF('{{database}}', ''), DATABASE())\n  AND table_name = '{{table_raw}}';"
+  },
+  {
+    "id": "mysql-list-indexes",
+    "language": "mysql",
+    "title": "List indexes",
+    "description": "Show index definitions on the selected table",
+    "preview": "SHOW INDEX FROM {{table}};",
+    "body": "-- List indexes (MySQL)\nSHOW INDEX FROM {{table}};"
+  },
+  {
+    "id": "mysql-explain-select",
+    "language": "mysql",
+    "title": "Explain plan",
+    "description": "Inspect execution plan for a bounded read",
+    "preview": "EXPLAIN SELECT * FROM {{table}} LIMIT {{limit}};",
+    "body": "-- Explain plan (MySQL)\nEXPLAIN\nSELECT *\nFROM {{table}}\nLIMIT {{limit}};"
+  }
+]

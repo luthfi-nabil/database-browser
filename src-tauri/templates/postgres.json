@@ -1,0 +1,50 @@
+[
+  {
+    "id": "pg-select-limit",
+    "language": "postgres",
+    "title": "Select with limit",
+    "description": "Read top rows from the selected PostgreSQL table",
+    "preview": "SELECT * FROM {{table}} LIMIT {{limit}};",
+    "body": "-- Select with limit (PostgreSQL)\nSELECT *\nFROM {{table}}\nLIMIT {{limit}};"
+  },
+  {
+    "id": "pg-row-count",
+    "language": "postgres",
+    "title": "Row count",
+    "description": "Count total rows in the selected table",
+    "preview": "SELECT COUNT(*) AS total_rows FROM {{table}};",
+    "body": "-- Row count (PostgreSQL)\nSELECT COUNT(*) AS total_rows\nFROM {{table}};"
+  },
+  {
+    "id": "pg-find-duplicates",
+    "language": "postgres",
+    "title": "Find duplicates",
+    "description": "Group by column with count greater than 1",
+    "preview": "SELECT {{column}}, COUNT(*) FROM {{table}} HAVING COUNT(*) > 1",
+    "body": "-- Find duplicates (PostgreSQL)\nSELECT\n    {{column}},\n    COUNT(*) AS occurrences\nFROM {{table}}\nWHERE {{column}} IS NOT NULL\nGROUP BY {{column}}\nHAVING COUNT(*) > 1\nORDER BY occurrences DESC\nLIMIT {{limit}};"
+  },
+  {
+    "id": "pg-table-size",
+    "language": "postgres",
+    "title": "Table size",
+    "description": "Inspect total, table, and index disk usage",
+    "preview": "SELECT pg_size_pretty(pg_total_relation_size(...))",
+    "body": "-- Table size (PostgreSQL)\nSELECT\n    pg_size_pretty(pg_total_relation_size(format('%I.%I', '{{schema}}', '{{table_raw}}')::regclass)) AS total_size,\n    pg_size_pretty(pg_relation_size(format('%I.%I', '{{schema}}', '{{table_raw}}')::regclass)) AS table_size,\n    pg_size_pretty(pg_indexes_size(format('%I.%I', '{{schema}}', '{{table_raw}}')::regclass)) AS indexes_size;"
+  },
+  {
+    "id": "pg-list-indexes",
+    "language": "postgres",
+    "title": "List indexes",
+    "description": "Inspect index definitions from pg_indexes",
+    "preview": "SELECT indexname, indexdef FROM pg_indexes",
+    "body": "-- List indexes (PostgreSQL)\nSELECT indexname, indexdef\nFROM pg_indexes\nWHERE schemaname = '{{schema}}'\n  AND tablename = '{{table_raw}}'\nORDER BY indexname;"
+  },
+  {
+    "id": "pg-explain-select",
+    "language": "postgres",
+    "title": "Explain plan",
+    "description": "Inspect planner execution plan for a bounded read",
+    "preview": "EXPLAIN SELECT * FROM {{table}} LIMIT {{limit}};",
+    "body": "-- Explain plan (PostgreSQL)\nEXPLAIN\nSELECT *\nFROM {{table}}\nLIMIT {{limit}};"
+  }
+]

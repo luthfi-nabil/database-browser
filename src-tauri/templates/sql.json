@@ -1,0 +1,42 @@
+[
+  {
+    "id": "sql-select-limit",
+    "language": "sql",
+    "title": "Select with limit",
+    "description": "Read top rows from the selected table",
+    "preview": "SELECT * FROM {{table}} LIMIT {{limit}};",
+    "body": "-- Select with limit (Generic SQL)\nSELECT *\nFROM {{table}}\nLIMIT {{limit}};"
+  },
+  {
+    "id": "sql-row-count",
+    "language": "sql",
+    "title": "Row count",
+    "description": "Count total rows in the selected table",
+    "preview": "SELECT COUNT(*) AS total_rows FROM {{table}};",
+    "body": "-- Row count (Generic SQL)\nSELECT COUNT(*) AS total_rows\nFROM {{table}};"
+  },
+  {
+    "id": "sql-distinct-values",
+    "language": "sql",
+    "title": "Distinct values",
+    "description": "List distinct values and frequency for a column",
+    "preview": "SELECT {{column}}, COUNT(*) FROM {{table}} GROUP BY {{column}}",
+    "body": "-- Distinct values (Generic SQL)\nSELECT\n    {{column}},\n    COUNT(*) AS row_count\nFROM {{table}}\nGROUP BY {{column}}\nORDER BY row_count DESC\nLIMIT {{limit}};"
+  },
+  {
+    "id": "sql-find-duplicates",
+    "language": "sql",
+    "title": "Find duplicates",
+    "description": "Find repeated non-null values in a column",
+    "preview": "SELECT {{column}}, COUNT(*) FROM {{table}} HAVING COUNT(*) > 1",
+    "body": "-- Find duplicates (Generic SQL)\nSELECT\n    {{column}},\n    COUNT(*) AS occurrences\nFROM {{table}}\nWHERE {{column}} IS NOT NULL\nGROUP BY {{column}}\nHAVING COUNT(*) > 1\nORDER BY occurrences DESC\nLIMIT {{limit}};"
+  },
+  {
+    "id": "sql-null-check",
+    "language": "sql",
+    "title": "Null values check",
+    "description": "Count total rows versus NULL values in a column",
+    "preview": "SELECT COUNT(*) AS total_rows, SUM(CASE WHEN {{column}} IS NULL ...)",
+    "body": "-- Null and missing values check (Generic SQL)\nSELECT\n    COUNT(*) AS total_rows,\n    SUM(CASE WHEN {{column}} IS NULL THEN 1 ELSE 0 END) AS null_count,\n    SUM(CASE WHEN {{column}} IS NOT NULL THEN 1 ELSE 0 END) AS non_null_count\nFROM {{table}};"
+  }
+]

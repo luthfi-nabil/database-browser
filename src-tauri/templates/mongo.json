@@ -1,0 +1,58 @@
+[
+  {
+    "id": "mongo-find",
+    "language": "mongo",
+    "title": "Find documents",
+    "description": "Read bounded documents sorted by newest _id",
+    "preview": "{\"find\":\"{{collection}}\",\"filter\":{},\"limit\":{{limit}}}",
+    "body": "{\n  \"find\": \"{{collection}}\",\n  \"filter\": {},\n  \"sort\": { \"_id\": -1 },\n  \"limit\": {{limit}}\n}"
+  },
+  {
+    "id": "mongo-filter-field",
+    "language": "mongo",
+    "title": "Filter by field exists",
+    "description": "Find documents where the selected field exists",
+    "preview": "{\"find\":\"{{collection}}\",\"filter\":{\"{{column}}\":{\"$exists\":true}},\"limit\":{{limit}}}",
+    "body": "{\n  \"find\": \"{{collection}}\",\n  \"filter\": { \"{{column}}\": { \"$exists\": true } },\n  \"limit\": {{limit}}\n}"
+  },
+  {
+    "id": "mongo-aggregate-group",
+    "language": "mongo",
+    "title": "Aggregate group and count",
+    "description": "Group documents by a field and count occurrences",
+    "preview": "{\"aggregate\":\"{{collection}}\",\"pipeline\":[{\"$group\":...}]}",
+    "body": "{\n  \"aggregate\": \"{{collection}}\",\n  \"pipeline\": [\n    { \"$group\": { \"_id\": \"${{column}}\", \"count\": { \"$sum\": 1 } } },\n    { \"$sort\": { \"count\": -1 } },\n    { \"$limit\": {{limit}} }\n  ]\n}"
+  },
+  {
+    "id": "mongo-find-duplicates",
+    "language": "mongo",
+    "title": "Find duplicates",
+    "description": "Group by field and match values appearing more than once",
+    "preview": "{\"aggregate\":\"{{collection}}\",\"pipeline\":[{\"$group\":...},{\"$match\":{\"count\":{\"$gt\":1}}}]}",
+    "body": "{\n  \"aggregate\": \"{{collection}}\",\n  \"pipeline\": [\n    { \"$match\": { \"{{column}}\": { \"$ne\": null } } },\n    { \"$group\": { \"_id\": \"${{column}}\", \"count\": { \"$sum\": 1 } } },\n    { \"$match\": { \"count\": { \"$gt\": 1 } } },\n    { \"$sort\": { \"count\": -1 } },\n    { \"$limit\": {{limit}} }\n  ]\n}"
+  },
+  {
+    "id": "mongo-count",
+    "language": "mongo",
+    "title": "Count documents",
+    "description": "Run a read-only count command on the collection",
+    "preview": "{\"command\":{\"count\":\"{{collection}}\",\"query\":{}}}",
+    "body": "{\n  \"command\": {\n    \"count\": \"{{collection}}\",\n    \"query\": {}\n  }\n}"
+  },
+  {
+    "id": "mongo-list-indexes",
+    "language": "mongo",
+    "title": "List indexes",
+    "description": "Inspect index definitions on the collection",
+    "preview": "{\"command\":{\"listIndexes\":\"{{collection}}\"}}",
+    "body": "{\n  \"command\": {\n    \"listIndexes\": \"{{collection}}\"\n  }\n}"
+  },
+  {
+    "id": "mongo-db-stats",
+    "language": "mongo",
+    "title": "Database stats",
+    "description": "Inspect collection counts and storage statistics",
+    "preview": "{\"command\":{\"dbStats\":1}}",
+    "body": "{\n  \"command\": {\n    \"dbStats\": 1\n  }\n}"
+  }
+]
